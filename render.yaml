@@ -1,18 +1,28 @@
+databases:
+  - name: pharmacy-db
+    plan: free
+    databaseName: pharmacy
+    user: pharmacy
+
 services:
   - type: web
     name: pharmacy-backend
-    env: python
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn main:app --host 0.0.0.0 --port 10000
-    disk:
-      name: pharmacy-data
-      mountPath: /data
-      sizeGB: 1
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pharmacy-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
 
   - type: web
     name: pharmacy-frontend
-    env: static
-    rootDir: frontend
-    buildCommand: npm install && npm run build
-    staticPublishPath: build
+    runtime: docker
+    dockerfilePath: ./frontend/frontend/Dockerfile
+    dockerContext: ./frontend/frontend

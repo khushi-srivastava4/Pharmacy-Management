@@ -7,7 +7,6 @@ function Sales({onSaleSuccess} ) {
   const [selectedMed, setSelectedMed] = useState("");
   const [quantity, setQuantity] = useState("");
   const [bill, setBill] = useState([]);
-  const [error, setError] = useState(null);
 
   const fetchMedicines = () => {
     api.get("/medicines")
@@ -38,16 +37,15 @@ function Sales({onSaleSuccess} ) {
 
   const submitSale = async () => {
   try {
-    await Promise.all(
-      bill.map(item =>
-        api.post("/sales", {
-          medicine_id: item.id,
-          medicine_name: item.name,
-          quantity: item.qty,
-          price: item.price
-        })
-      )
-    );
+    await api.post("/billing", {
+      items: bill.map(item => ({
+        medicine_id: item.id,
+        quantity: item.qty,
+        discount: 0
+      })),
+      discount: 0,
+      payment_method: "Cash"
+    });
 
     alert("Sale completed");
     setBill([]);
@@ -56,7 +54,6 @@ function Sales({onSaleSuccess} ) {
 
   } catch (err) {
     console.log(err);
-    setError("Sale failed");
   }
 };
 

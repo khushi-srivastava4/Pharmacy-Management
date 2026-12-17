@@ -3,7 +3,7 @@ import api from "../api";
 import Sales from "./Sales";
 import "../App.css";
 
-function Dashboard({ refreshFlag }) {
+function Dashboard({ refreshFlag, role = "Pharmacist" }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -138,14 +138,16 @@ function Dashboard({ refreshFlag }) {
   </div>
 
 )}
-<div style={{ marginTop: "20px", display: "flex", justifyContent: "flex-end" }}>
-  <button
-    className="primary-btn"
-    onClick={() => setShowPOForm(true)}
-  >
-    + New Purchase
-  </button>
-</div>
+{(role === "Admin" || role === "Inventory Manager") && (
+  <div style={{ marginTop: "20px", display: "flex", justifyContent: "flex-end" }}>
+    <button
+      className="primary-btn"
+      onClick={() => setShowPOForm(true)}
+    >
+      + New Purchase
+    </button>
+  </div>
+)}
       {/* Recent Sales */}
       <div style={{ marginTop: "30px"}}>
         <h3 style={{ fontSize: "24px" , marginBottom: "9px"}}>Recent Sales</h3>
@@ -177,9 +179,11 @@ function Dashboard({ refreshFlag }) {
       </div>
 
       {/* SALES SECTION BELOW DASHBOARD */}
-      <div style={{ marginTop: "40px" }}>
-        <Sales onSaleSuccess={fetchDashboard}  />
-      </div>
+      {(role === "Admin" || role === "Pharmacist") && (
+        <div style={{ marginTop: "40px" }}>
+          <Sales onSaleSuccess={fetchDashboard} />
+        </div>
+      )}
 
     </div>
   );

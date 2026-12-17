@@ -1,531 +1,148 @@
-# 💊 Pharmacy Management System
+# Pharmacy Management System
 
-A full-stack **Pharmacy Management System** designed to streamline pharmacy operations such as **medicine inventory management, sales and billing, stock monitoring, purchase orders, and business analytics**.
+A full-stack pharmacy operations application built with React and FastAPI. It supports role-based access, batch inventory, FEFO billing, refunds, purchase receiving, demand forecasts, audit logging, PostgreSQL, Docker, and CI/CD.
 
-The application follows a **client-server architecture**, with a React frontend communicating with a FastAPI backend through REST APIs.
+## Stack
 
----
+- React 19 and Axios
+- FastAPI and Pydantic
+- SQLAlchemy 2
+- PostgreSQL 16
+- Alembic
+- JWT with bcrypt
+- Pytest
+- Docker and Docker Compose
+- GitHub Actions
+- Render
 
-## 🚀 Features
+## Implemented Capabilities
 
-### 📦 Inventory Management
+- JWT login and Admin, Pharmacist, and Inventory Manager RBAC.
+- Protected API routes and role-aware React navigation.
+- Normalized medicine, batch, sale, purchase, refund, stock, supplier, user, and audit entities.
+- Batch-level FEFO stock selection for billing.
+- PostgreSQL `SELECT FOR UPDATE` in stock operations.
+- Atomic inventory deductions and overselling prevention.
+- GST, discounts, payment method, and invoice billing records.
+- Full and partial refund records with optional restocking.
+- Purchase orders and receipt-based batch stock updates.
+- Low-stock and transparent 30-day demand forecasting.
+- Supplier registration.
+- Audit trails for authentication, inventory, sales, refunds, purchase orders, and role changes.
+- Docker health checks and migration startup.
+- Render and GitHub Actions configuration.
 
-* Add new medicines to the inventory
-* View all available medicines
-* Update medicine details
-* Delete medicines
-* Track medicine quantity and stock availability
-* Automatically identify:
+## Local Development
 
-  * Active Stock
-  * Low Stock
-  * Out of Stock
-  * Expired Medicines
-
-### 💰 Sales & Billing
-
-* Select medicines and quantities to generate a bill
-* Calculate total price automatically
-* Validate available stock before completing a sale
-* Prevent overselling when requested quantity exceeds available inventory
-* Automatically update medicine stock after a successful sale
-* Store sales transactions in the database
-
-### 📊 Dashboard & Analytics
-
-The dashboard provides real-time business insights including:
-
-* Today's Sales
-* Total Items Sold
-* Low Stock Count
-* Purchase Expenditure
-* Recent Sales
-* Inventory Summary
-* Active Medicines
-* Low Stock Medicines
-* Expired Medicines
-* Out-of-Stock Medicines
-
-### 📋 Purchase Orders
-
-* Create purchase orders for medicines
-* Track medicine purchase quantities
-* Store purchase information in the database
-* Monitor pharmacy expenditure
-
----
-
-## 🛠️ Tech Stack
-
-### Frontend
-
-* React.js
-* JavaScript
-* Axios
-* HTML
-* CSS
-
-### Backend
-
-* FastAPI
-* Python
-* Pydantic
-* Uvicorn
-
-### Database
-
-* SQLite
-* SQLAlchemy ORM
-
-### Deployment
-
-* Render Cloud
-
----
-
-## 🏗️ System Architecture
-
-```text
-User
-  │
-  ▼
-React Frontend
-  │
-  │ Axios / HTTP Requests
-  ▼
-FastAPI Backend
-  │
-  │ Pydantic Validation
-  ▼
-Business Logic
-  │
-  ▼
-SQLAlchemy ORM
-  │
-  ▼
-SQLite Database
-  │
-  ▼
-JSON Response
-  │
-  ▼
-React State Update & UI Re-render
+```powershell
+cd E:\Pharmacy
+docker compose up --build
 ```
 
----
+Frontend: `http://localhost:3000`
 
-## 🔄 Application Workflow
+API: `http://localhost:8000`
 
-When a user performs an action such as adding a medicine or generating a sale:
+Swagger: `http://localhost:8000/docs`
 
-1. The user interacts with the React frontend.
-2. React collects the required data using component state.
-3. Axios sends an HTTP request to the FastAPI backend.
-4. FastAPI routes the request to the appropriate REST API endpoint.
-5. Pydantic validates the incoming request data.
-6. The backend executes the required business logic.
-7. SQLAlchemy interacts with the SQLite database.
-8. FastAPI returns the response in JSON format.
-9. React receives the response using Axios.
-10. The application updates the state and automatically re-renders the UI.
+PostgreSQL: `localhost:5432`
 
----
+Default local database credentials are defined in `docker-compose.yml`. Replace development values before deployment.
 
-## 🔌 REST API Functionality
+## Backend Without Docker
 
-The application implements **10+ REST API endpoints** supporting operations such as:
+Copy `.env.example` to `.env`, configure PostgreSQL, then run:
 
-### Medicine APIs
-
-```text
-GET     /medicines
-POST    /medicines
-PUT     /medicines/{id}
-DELETE  /medicines/{id}
-```
-
-Used for performing CRUD operations on medicine inventory.
-
-### Sales APIs
-
-```text
-POST    /sales
-GET     /sales
-```
-
-Used for creating and retrieving sales transactions.
-
-### Dashboard API
-
-```text
-GET /dashboard
-```
-
-Provides aggregated business metrics including sales, stock information, purchase data, and recent transactions.
-
-### Purchase Order APIs
-
-```text
-POST /purchase-orders
-GET  /purchase-orders
-```
-
-Used to create and retrieve purchase order information.
-
----
-
-## 🧾 Transaction and Stock Management
-
-The billing workflow includes multiple validation and inventory management steps.
-
-When a sale is generated:
-
-```text
-Sale Request
-     │
-     ▼
-Pydantic Validation
-     │
-     ▼
-Check Medicine Availability
-     │
-     ▼
-Validate Stock Quantity
-     │
-     ├── Insufficient Stock → Reject Request
-     │
-     ▼
-Calculate Total Price
-     │
-     ▼
-Update Inventory Quantity
-     │
-     ▼
-Record Sale Transaction
-     │
-     ▼
-Update Medicine Status
-```
-
-This helps prevent **overselling** and keeps inventory data synchronized with sales transactions.
-
----
-
-## 🧠 Data Validation
-
-The backend uses **Pydantic schemas** for request validation.
-
-Pydantic ensures that:
-
-* Required fields are present
-* Data types are correct
-* Numeric values such as quantity and price are valid
-* Invalid requests are rejected before executing business logic
-
-Example flow:
-
-```text
-Frontend Request
-      │
-      ▼
-Pydantic Schema Validation
-      │
-      ├── Invalid Data → Error Response
-      │
-      ▼
-Valid Data
-      │
-      ▼
-Business Logic
-```
-
----
-
-## 🗄️ Database Management
-
-The application uses **SQLite** as the database and **SQLAlchemy** as an Object Relational Mapper (ORM).
-
-Instead of directly writing raw SQL queries, database operations are performed using Python objects.
-
-Examples include:
-
-```python
-db.add()
-db.query()
-db.commit()
-db.delete()
-```
-
-SQLAlchemy translates these operations into the appropriate SQL queries.
-
-The main database entities include:
-
-* Medicines
-* Sales
-* Purchase Orders
-
----
-
-## ⚛️ Frontend Architecture
-
-The frontend is built using reusable React components and pages.
-
-Major sections include:
-
-```text
-Frontend
-│
-├── Dashboard
-│   ├── KPI Cards
-│   ├── Recent Sales
-│   └── Purchase Orders
-│
-├── Inventory
-│   ├── Medicine Form
-│   ├── Medicine List
-│   └── Stock Summary
-│
-└── Sales
-    ├── Medicine Selection
-    ├── Billing
-    └── Sale Generation
-```
-
-React's `useState` is used to manage dynamic application data, while `useEffect` is used for operations such as fetching data when components load or refresh.
-
----
-
-## 📡 API Communication
-
-Axios is used to communicate between the React frontend and FastAPI backend.
-
-Example:
-
-```javascript
-api.get("/dashboard")
-  .then((res) => {
-    setData(res.data);
-  })
-  .catch((err) => {
-    console.error(err);
-  });
-```
-
-A centralized Axios instance is configured using an environment variable:
-
-```javascript
-const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL
-});
-```
-
-This allows the application to use different backend URLs for local development and production without changing the application code.
-
----
-
-## 🔐 Error Handling
-
-The application handles common errors including:
-
-* Failed API requests
-* Invalid user input
-* Insufficient stock
-* Backend communication failures
-* Database-related errors
-
-Axios `.catch()` blocks and backend validation are used to handle and communicate errors appropriately.
-
----
-
-## 🌐 Deployment
-
-The application was deployed end-to-end using **Render Cloud**.
-
-Deployment involved configuring:
-
-* Frontend build settings
-* Backend service configuration
-* Environment variables
-* CORS middleware
-* Production API URLs
-* Python version compatibility
-
-### Environment Variable
-
-The frontend uses:
-
-```text
-REACT_APP_API_URL=<BACKEND_URL>
-```
-
-This allows Axios to communicate with the deployed FastAPI backend.
-
----
-
-## ⚠️ Deployment Challenges Resolved
-
-During deployment, several practical issues were encountered and resolved.
-
-### 1. Pydantic Build Failure
-
-The initial deployment attempted to use a Python version incompatible with the installed Pydantic version.
-
-This was resolved by configuring a compatible Python version.
-
----
-
-### 2. SQLite Database Path Resolution
-
-The backend initially failed with:
-
-```text
-sqlite3.OperationalError: unable to open database file
-```
-
-The database path was corrected to ensure the application could access the SQLite database correctly in the deployment environment.
-
----
-
-### 3. CORS Configuration
-
-Since the frontend and backend were hosted separately, they had different origins.
-
-CORS middleware was configured in FastAPI to allow requests from the frontend.
-
-```python
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "YOUR_FRONTEND_URL"
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"]
-)
-```
-
----
-
-## 💻 Local Installation
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/khushi-srivastava4/Pharmacy-Management.git
-```
-
-```bash
-cd Pharmacy-Management
-```
-
----
-
-### 2. Backend Setup
-
-Navigate to the backend directory:
-
-```bash
+```powershell
 cd backend
-```
-
-Create a virtual environment:
-
-```bash
-python -m venv .venv
-```
-
-Activate the environment.
-
-For Windows:
-
-```bash
-.venv\Scripts\activate
-```
-
-Install dependencies:
-
-```bash
 pip install -r requirements.txt
+alembic upgrade head
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Run the FastAPI server:
+SQLite remains available for local compatibility when `DATABASE_URL` is not set.
 
-```bash
-uvicorn main:app --reload
-```
+## Environment Variables
 
-The backend will run locally at:
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | SQLAlchemy PostgreSQL or SQLite URL |
+| `JWT_SECRET_KEY` | Long random JWT signing secret |
+| `JWT_ALGORITHM` | JWT algorithm, defaults to HS256 |
+| `ACCESS_TOKEN_MINUTES` | Token lifetime |
+| `CORS_ORIGINS` | Comma-separated frontend origins |
+| `SEED_ADMIN_EMAIL` | Optional startup admin email |
+| `SEED_ADMIN_PASSWORD` | Optional startup admin password |
+| `REACT_APP_API_URL` | Frontend API URL |
+
+Never commit real secrets. Use `.env.example` and platform secret settings.
+
+## Database Schema
+
+Core tables include:
+
+- `users`
+- `medicine_categories`
+- `suppliers`
+- `medicines`
+- `inventory_batches`
+- `customers`
+- `sales`
+- `sale_items`
+- `purchase_orders`
+- `purchase_order_items`
+- `stock_transactions`
+- `refunds`
+- `refund_items`
+- `audit_logs`
+
+## API Examples
 
 ```text
-http://localhost:8000
+POST /auth/login
+POST /billing
+GET  /medicines
+POST /medicines
+GET  /dashboard
+POST /purchase-orders
+PATCH /purchase-orders/{id}/status
+POST /refunds
+GET  /forecasting
+GET  /audit-logs
+GET  /health
 ```
 
----
+Swagger documentation is available at `/docs`.
 
-### 3. Frontend Setup
+## Testing
 
-Navigate to the frontend directory containing `package.json`.
+```powershell
+cd backend
+python -m pytest -q
 
-Install dependencies:
-
-```bash
-npm install
+cd ..\frontend\frontend
+npm test -- --watchAll=false
+npm run build
 ```
 
-Create a `.env` file:
+The backend suite covers authentication, RBAC, FEFO, expired/insufficient inventory behavior, and overselling under concurrent billing requests.
 
-```text
-REACT_APP_API_URL=http://localhost:8000
-```
+PostgreSQL integration tests should be supplied with `DATABASE_URL` pointing to a disposable PostgreSQL instance for deployment-grade concurrency verification.
 
-Run the application:
+## Deployment
 
-```bash
-npm start
-```
+The Dockerfiles, Compose file, `render.yaml`, and `.github/workflows/ci.yml` are included. Render must have PostgreSQL credentials and `JWT_SECRET_KEY` configured. The backend container runs `alembic upgrade head` before starting Uvicorn.
 
-The frontend will run locally at:
+## Demo Credentials
 
-```text
-http://localhost:3000
-```
+No demo users are automatically created unless `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` are set. Do not create shared production credentials; create users through the admin API.
 
----
+## Live Deployment
 
-## LIVE URL
-Frontend: https://pharmacy-management-frontend-ukjb.onrender.com
-Backend: https://pharmacy-management-1-yrxv.onrender.com
-## 🎯 Key Learnings
+- Frontend: https://pharmacy-management-frontend-ukjb.onrender.com
+- Backend: https://pharmacy-management-1-yrxv.onrender.com
 
-Through this project, I gained hands-on experience with:
+## Author
 
-* Full-stack web development
-* Client-server architecture
-* REST API design
-* React state management
-* React hooks
-* Axios API communication
-* FastAPI backend development
-* Pydantic data validation
-* SQLAlchemy ORM
-* SQLite database management
-* CRUD operations
-* Business logic implementation
-* Inventory synchronization
-* Oversell prevention
-* CORS configuration
-* Environment variables
-* Cloud deployment
-* Debugging production issues
+Khushi Srivastava, IIT Kharagpur
 
----
-
-## 👩‍💻 Author
-
-**Khushi Srivastava**
-
-IIT Kharagpur
-
----
-
-⭐ If you found this project interesting, feel free to star the repository!
